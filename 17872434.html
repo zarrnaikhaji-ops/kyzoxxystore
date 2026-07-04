@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — ZaxxStore</title>
+  
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
+  
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  
+  <!-- Admin Login -->
+  <div id="adminLogin" class="admin-login">
+    <div class="login-box">
+      <h2>Admin Panel</h2>
+      <input type="text" id="adminUsername" placeholder="Username" />
+      <input type="password" id="adminPassword" placeholder="Password" />
+      <button id="adminLoginBtn" class="btn-primary">Login</button>
+      <p id="loginError" style="color:#f87171;font-size:0.85rem;display:none;margin-top:0.5rem;"></p>
+    </div>
+  </div>
+  
+  <!-- Admin Dashboard -->
+  <div id="adminDashboard" style="display:none;">
+    
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">Admin ZaxxStore</div>
+        <div class="nav-right">
+          <span id="adminUserDisplay" class="user-display"></span>
+          <button id="adminLogoutBtn" class="btn-logout">Keluar</button>
+        </div>
+      </div>
+    </nav>
+    
+    <main class="container admin-container">
+      
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="products">Produk</button>
+        <button class="tab-btn" data-tab="add">Tambah Produk</button>
+        <button class="tab-btn" data-tab="verify">Verifikasi</button>
+        <button class="tab-btn" data-tab="orders">Transaksi</button>
+        <button class="tab-btn" data-tab="restock">Restock</button>
+      </div>
+      
+      <!-- Tab Produk -->
+      <div class="tab-content active" id="tab-products">
+        <h2>Daftar Produk</h2>
+        <div id="adminProductList"></div>
+      </div>
+      
+      <!-- Tab Tambah Produk -->
+      <div class="tab-content" id="tab-add">
+        <h2>Tambah Produk</h2>
+        <form id="addProductForm">
+          <div class="form-group">
+            <label>Nama Produk</label>
+            <input type="text" id="prodName" required />
+          </div>
+          <div class="form-group">
+            <label>Deskripsi</label>
+            <textarea id="prodDesc" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Foto (URL)</label>
+            <input type="text" id="prodImage" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label>Tipe Produk</label>
+            <select id="prodType">
+              <option value="single">Single</option>
+              <option value="album">Album (Multi Varian)</option>
+              <option value="stock">Stock (Multi Varian + Stok)</option>
+            </select>
+          </div>
+          
+          <div id="singleFields">
+            <div class="form-group">
+              <label>Harga</label>
+              <input type="number" id="prodPrice" />
+            </div>
+            <div class="form-group">
+              <label>Isi Produk (text atau link)</label>
+              <textarea id="prodContent" rows="3"></textarea>
+            </div>
+            
+            <!-- RANDOM CONTENT -->
+            <div class="form-group">
+              <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+                <input type="checkbox" id="useRandom" style="width:auto;" />
+                Gunakan Isi Random
+              </label>
+              <textarea id="prodRandomContent" rows="4" placeholder="Isi 1&#10;Isi 2&#10;Isi 3" style="display:none;margin-top:0.3rem;"></textarea>
+              <p style="color:rgba(255,255,255,0.2);font-size:0.75rem;margin-top:4px;">Sistem akan pilih salah satu secara random saat pembelian berhasil</p>
+            </div>
+            
+            <!-- KEY LIST -->
+            <div class="form-group">
+              <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+                <input type="checkbox" id="useKeyList" style="width:auto;" />
+                Gunakan Daftar Key (1 per pembelian)
+              </label>
+              <textarea id="prodKeyList" rows="6" placeholder="LICENSE-ABC123-XYZ&#10;LICENSE-DEF456-UVW&#10;LICENSE-GHI789-RST" style="display:none;margin-top:0.3rem;font-family:monospace;"></textarea>
+              <p style="color:rgba(255,255,255,0.2);font-size:0.75rem;margin-top:4px;">Setiap pembelian akan ambil 1 key dari daftar. Key otomatis terhapus setelah dipake.</p>
+            </div>
+          </div>
+          
+          <div id="albumFields" style="display:none;">
+            <h4>Varian Produk</h4>
+            <div id="variantList">
+              <div class="variant-item">
+                <input type="text" placeholder="Nama varian" class="variant-name" />
+                <input type="number" placeholder="Harga" class="variant-price" />
+                <textarea placeholder="Isi varian" class="variant-content" rows="2"></textarea>
+              </div>
+            </div>
+            <button type="button" id="addVariantBtn" class="btn-outline">Tambah Varian</button>
+          </div>
+          
+          <div id="stockFields" style="display:none;">
+            <p style="color:rgba(255,255,255,0.3);font-size:0.85rem;margin-top:-0.5rem;margin-bottom:1rem;">
+              Setiap varian punya stok sendiri. Stok otomatis berkurang saat pembelian.
+            </p>
+          </div>
+          
+          <button type="submit" class="btn-primary">Simpan Produk</button>
+        </form>
+      </div>
+      
+      <!-- Tab Verifikasi -->
+      <div class="tab-content" id="tab-verify">
+        <h2>Verifikasi Transaksi</h2>
+        <div id="verifyList">
+          <p style="color:rgba(255,255,255,0.2);">Tidak ada transaksi pending</p>
+        </div>
+      </div>
+      
+      <!-- Tab Transaksi -->
+      <div class="tab-content" id="tab-orders">
+        <h2>Riwayat Transaksi</h2>
+        <div id="adminOrderList">
+          <p style="color:rgba(255,255,255,0.2);">Belum ada transaksi</p>
+        </div>
+      </div>
+      
+      <!-- Tab Restock -->
+      <div class="tab-content" id="tab-restock">
+        <h2>Restock Produk</h2>
+        <p style="color:rgba(255,255,255,0.3);font-size:0.9rem;margin-bottom:1rem;">
+          Tambah stok untuk produk tipe Stock.
+        </p>
+        <div id="restockList">
+          <p style="color:rgba(255,255,255,0.2);">Loading...</p>
+        </div>
+      </div>
+      
+    </main>
+    
+  </div>
+
+  <!-- Modal Edit Produk -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close">&times;</span>
+      <h2>Edit Produk</h2>
+      <form id="editProductForm">
+        <div class="form-group">
+          <label>Nama</label>
+          <input type="text" id="editName" required />
+        </div>
+        <div class="form-group">
+          <label>Deskripsi</label>
+          <textarea id="editDesc" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Harga</label>
+          <input type="number" id="editPrice" />
+        </div>
+        <div class="form-group">
+          <label>Isi Produk</label>
+          <textarea id="editContent" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Update Produk</button>
+        <button type="button" id="deleteProductBtn" class="btn-danger">Hapus Produk</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZaxxStore — Produk</title>
+  
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
+  
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">ZaxxStore</div>
+      <div class="nav-right">
+        <a href="index.html" class="nav-link">Beranda</a>
+        <a href="riwayat.html" class="nav-link">Riwayat</a>
+      </div>
+    </div>
+  </nav>
+  
+  <main class="container product-detail">
+    
+    <div id="productDetail"></div>
+    
+    <div class="purchase-section" id="purchaseSection">
+      <h3>Beli Produk</h3>
+      
+      <div class="form-group" style="margin-bottom:1rem;">
+        <label style="color:rgba(255,255,255,0.4);font-size:0.8rem;display:block;margin-bottom:0.3rem;">Nama Pembeli</label>
+        <input type="text" id="buyerName" placeholder="Masukkan nama kamu" style="width:100%;padding:0.6rem 1rem;border:1px solid rgba(255,255,255,0.06);border-radius:10px;background:rgba(255,255,255,0.03);color:#e8edf3;font-size:0.9rem;" required />
+      </div>
+      
+      <div id="variantSelector" style="display:none;">
+        <label style="color:rgba(255,255,255,0.4);font-size:0.8rem;display:block;margin-bottom:0.3rem;">Pilih Varian:</label>
+        <select id="variantSelect" style="width:100%;padding:0.6rem 1rem;border:1px solid rgba(255,255,255,0.06);border-radius:10px;background:rgba(255,255,255,0.03);color:#e8edf3;font-size:0.9rem;margin-bottom:1rem;"></select>
+      </div>
+      
+      <button id="buyBtn" class="btn-primary">Beli Sekarang</button>
+      
+      <div id="statusCheckSection" style="display:none;margin-top:1rem;">
+        <p style="color:rgba(255,255,255,0.4);font-size:0.85rem;">Status Pembayaran:</p>
+        <button id="checkStatusBtn" class="btn-outline" style="margin-top:0.3rem;">Cek Status</button>
+        <span id="statusResult" style="margin-left:0.5rem;font-size:0.85rem;"></span>
+      </div>
+    </div>
+    
+  </main>
+
+  <!-- Modal QRIS -->
+  <div id="qrisModal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close">&times;</span>
+      <h2>Pembayaran QRIS</h2>
+      <p style="color:rgba(255,255,255,0.4);font-size:0.9rem;">Scan QRIS berikut untuk menyelesaikan pembayaran</p>
+      <div style="text-align:center;margin:1rem 0;">
+        <img id="qrisImage" src="" alt="QRIS" style="max-width:250px;border-radius:12px;background:white;padding:0.5rem;" />
+      </div>
+      <p id="qrisStatus" style="font-size:0.8rem;color:rgba(255,255,255,0.4);"></p>
+      <div id="qrisLoading" style="text-align:center;padding:0.5rem;color:#fbbf24;">Menunggu pembayaran...</div>
+      <button id="qrisCloseBtn" class="btn-outline" style="width:100%;margin-top:0.5rem;">Tutup</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2026 ZaxxStore</p>
+  </footer>
+
+  <script src="product.js"></script>
+</body>
+</html>

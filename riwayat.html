@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riwayat — ZaxxStore</title>
+  
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
+</head>
+<body>
+  
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">ZaxxStore</div>
+      <div class="nav-right">
+        <a href="index.html" class="nav-link">Beranda</a>
+      </div>
+    </div>
+  </nav>
+  
+  <main class="container">
+    <header class="page-header">
+      <h1>Riwayat Transaksi</h1>
+      <p>Semua transaksi yang pernah kamu lakukan</p>
+    </header>
+    
+    <div id="riwayatContainer"></div>
+  </main>
+  
+  <footer class="footer">
+    <p>&copy; 2026 ZaxxStore</p>
+  </footer>
+
+  <script>
+    const container = document.getElementById('riwayatContainer');
+    const riwayat = JSON.parse(localStorage.getItem('zaxxstore_riwayat') || '[]');
+    
+    if (riwayat.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center;padding:3rem;color:rgba(255,255,255,0.2);">
+          Belum ada transaksi
+        </div>
+      `;
+    } else {
+      container.innerHTML = riwayat.reverse().map(item => `
+        <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);border-radius:12px;padding:1rem;margin-bottom:0.8rem;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:600;">${item.product || 'Produk'}</div>
+            <div style="font-size:0.8rem;color:rgba(255,255,255,0.3);">${item.variant || 'Single'} • ${item.date}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:600;color:${item.status === 'success' ? '#4ade80' : '#f87171'}">
+              Rp ${item.amount.toLocaleString('id-ID')}
+            </div>
+            <div style="font-size:0.7rem;color:rgba(255,255,255,0.2);">
+              ${item.status === 'success' ? 'Berhasil' : item.status === 'pending' ? 'Menunggu' : 'Gagal'}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

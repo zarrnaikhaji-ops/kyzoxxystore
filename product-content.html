@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Isi Produk — ZaxxStore</title>
+  
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
+  
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">ZaxxStore</div>
+      <div class="nav-right">
+        <a href="index.html" class="nav-link">Beranda</a>
+        <a href="riwayat.html" class="nav-link">Riwayat</a>
+      </div>
+    </div>
+  </nav>
+  
+  <main class="container">
+    
+    <div class="content-header">
+      <h1>Isi Produk</h1>
+      <p id="productName" style="color:rgba(255,255,255,0.3);"></p>
+    </div>
+    
+    <div class="content-body" id="contentBody">
+      <div style="text-align:center;padding:3rem;color:rgba(255,255,255,0.2);">
+        Memuat...
+      </div>
+    </div>
+    
+    <div style="margin-top:2rem;">
+      <a href="index.html" class="btn-primary" style="display:inline-block;text-decoration:none;">Kembali ke Beranda</a>
+    </div>
+    
+  </main>
+  
+  <footer class="footer">
+    <p>&copy; 2026 ZaxxStore</p>
+  </footer>
+
+  <script>
+    // ============================================================
+    // FIREBASE CONFIG
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCyeV6owY2lISDm5pjMAJTZfh91_gMtYWg",
+      authDomain: "zaxxxx-6bf16.firebaseapp.com",
+      databaseURL: "https://zaxxxx-6bf16-default-rtdb.firebaseio.com",
+      projectId: "zaxxxx-6bf16",
+      storageBucket: "zaxxxx-6bf16.firebasestorage.app",
+      messagingSenderId: "927659178653",
+      appId: "1:927659178653:web:b23fbd8335552abcc87274",
+      measurementId: "G-N474Y9RK1Q"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ============================================================
+    // DOM ELEMENTS
+    // ============================================================
+    const contentBody = document.getElementById('contentBody');
+    const productName = document.getElementById('productName');
+
+    // ============================================================
+    // GET TRANSACTION ID FROM URL
+    // ============================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const txId = urlParams.get('tx');
+
+    // ============================================================
+    // LOAD PRODUCT CONTENT
+    // ============================================================
+    async function loadContent() {
+      if (!txId) {
+        contentBody.innerHTML = `
+          <div style="text-align:center;padding:3rem;color:rgba(255,255,255,0.2);">
+            Tidak ada transaksi yang ditemukan
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        const doc = await db.collection('transactions').doc(txId).get();
+        
+        if (!doc.exists) {
+          contentBody.innerHTML = `
+            <div style="text-align:center;padding:3rem;color:rgba(255,255,255,0.2);">
+              Transaksi tidak ditemukan
+            </div>
+          `;
+          return;
+        }
+
+        const data = doc.data();
+        
+        if (data.status !== 'success') {
+          contentBody.innerHTML = `
+            <div style="text-align:center;padding:3rem;color:#fbbf24;">
+              ⚠️ Pembayaran belum dikonfirmasi. Silakan tunggu verifikasi admin.
+              <br /><br />
+              <a href="index.html" class="btn-primary" style="display:inline-block;text-decoration:none;">Kembali ke Beranda</a>
+            </div>
+          `;
+          return;
+        }
+
+        // Tampilkan isi produk
+        productName.textContent = data.productName + ' - ' + (data.variant || 'Single');
+        
+        const content = data.content || 'Tidak ada konten untuk produk ini.';
+        
+        // Cek apakah content berupa link atau text biasa
+        const isLink = content.startsWith('http://') || content.startsWith('https://');
+        
+        let contentHtml = '';
+        if (isLink) {
+          contentHtml = `
+            <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:16px;padding:2rem;text-align:center;">
+              <p style="color:rgba(255,255,255,0.4);margin-bottom:1rem;">Link produk:</p>
+              <a href="${content}" target="_blank" class="btn-primary" style="display:inline-block;text-decoration:none;font-size:1.1rem;">
+                Buka Link Produk
+              </a>
+            </div>
+          `;
+        } else {
+          contentHtml = `
+            <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:16px;padding:2rem;">
+              <p style="color:rgba(255,255,255,0.4);margin-bottom:1rem;">Isi produk:</p>
+              <div style="color:#e8edf3;line-height:1.8;font-size:1rem;white-space:pre-wrap;word-break:break-word;">${content}</div>
+            </div>
+          `;
+        }
+
+        contentBody.innerHTML = contentHtml;
+
+      } catch (error) {
+        console.error('Error loading content:', error);
+        contentBody.innerHTML = `
+          <div style="text-align:center;padding:3rem;color:#f87171;">
+            Gagal memuat isi produk: ${error.message}
+          </div>
+        `;
+      }
+    }
+
+    loadContent();
+    console.log('ZaxxStore — Product Content page siap!');
+  </script>
+</body>
+</html>
